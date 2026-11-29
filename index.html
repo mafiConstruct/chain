@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>CHAIN (prototype)</title>
 <style>body{margin:0;background:#0b0b14;color:#ccd;font:14px monospace;text-align:center}canvas{display:block;margin:0 auto;width:auto;max-width:100%;aspect-ratio:480/640;background:#10101c;max-height:88vh;touch-action:none}</style>
-<canvas id=c width=480 height=640></canvas><div style="font-size:11px;color:#778">Mouse steers. Hold click / SPACE to fire and rise.</div>
+<canvas id=c width=480 height=640></canvas><div style="font-size:11px;color:#778">Mouse steers. Click/SPACE in short bursts to rise.</div>
 <script>const cv=document.getElementById('c'),g=cv.getContext('2d'),W=480,H=640;
 let AC=null,MUTE=false,PAUSE=false,MASTER=null,VOICES=0;
 // cue table: [wave, f0, f1 (glide end), seconds, gain]. Each event type owns a band and timbre.
@@ -78,7 +78,7 @@ if(PAUSE){g.fillStyle='rgba(8,8,16,.7)';g.fillRect(0,0,W,H);g.textAlign='center'
 if(!S.armed){g.fillStyle='rgba(8,8,20,.94)';g.fillRect(24,70,W-48,420);g.textAlign='center';g.fillStyle='#e8e8ff';g.font='bold 44px monospace';g.fillText('CHAIN',W/2,122);g.font='13px monospace';g.fillStyle='#aab';g.fillText('Ammo is your altitude. Hold to fire down and rise.',W/2,148);g.fillText('Fire in short bursts: ~1 s of holding empties it.',W/2,166);
 const rows=[['r','SHOOT red cores','+1 chain, +2 ammo'],['b','LAND on blue pads','never shoot. Big bounce, full ammo'],['y','SHOOT gold fast','within 1 s of a kill: big bonus']];
 rows.forEach((r,i)=>{const y=215+i*66;drawEnemy({k:r[0],x:70,y:y,r:13,vx:0});g.textAlign='left';g.fillStyle='#e8e8ff';g.font='bold 16px monospace';g.fillText(r[1],110,y-2);g.fillStyle='#99a';g.font='13px monospace';g.fillText(r[2],110,y+16)});
-g.textAlign='center';g.fillStyle='#ffd84d';g.font='bold 18px monospace';g.fillText('press to start',W/2,440);g.fillStyle='#778';g.font='12px monospace';g.fillText('mouse steers',W/2,462)}
+g.textAlign='center';g.fillStyle='#ffd84d';g.font='bold 18px monospace';g.fillText('press to start',W/2,440);g.fillStyle='#aab';g.font='12px monospace';g.fillText('release to fall. touching the floor ends the run',W/2,462)}
 if(S.over){g.fillStyle='rgba(8,8,16,.82)';g.fillRect(60,H/2-52,W-120,136);g.textAlign='center';g.fillStyle='#e8e8ff';g.font='bold 28px monospace';g.fillText('FELL. '+S.score,W/2,H/2-12);g.font='14px monospace';g.fillStyle='#bbc';g.fillText('max chain x'+S.maxc+'   wave '+(S.wave+1)+'   best '+S.best,W/2,H/2+14);g.fillStyle='#99a';g.fillText(S.cause||'',W/2,H/2+34);g.fillStyle='#ffd84d';g.fillText('click to restart',W/2,H/2+58)}}
 let lt=0;function loop(t){const dt=Math.min(.05,(t-lt)/1000||0);lt=t;step(dt);draw();requestAnimationFrame(loop)}
 if(typeof requestAnimationFrame!='undefined')requestAnimationFrame(loop);
