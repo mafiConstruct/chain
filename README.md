@@ -10,7 +10,7 @@ Hold fire to rise, release to fall. The floor ends the run. Ammo is your altitud
 - Blue pad: never shoot it. Land on it from above for a big bounce and full ammo.
 - Gold diamond: shoot it within one second of your last kill for a bonus.
 
-Five 20-second waves (WARM-UP, CROSSFIRE, BLUE TIDE, GOLD RUSH, STORM), then STORM continues. No win state. Controls: mouse steers, hold click or SPACE to fire, M mutes, P or Esc pauses. Best score is saved in your browser (localStorage, same browser only).
+Five 20-second waves (WARM-UP, CROSSFIRE, BLUE TIDE, GOLD RUSH, STORM), then STORM continues. No win state. Controls: mouse steers, hold click or SPACE to fire, M mutes, P or Esc pauses. Best score is saved in your browser (localStorage, same browser only). Checked with one run and one reload, in one desktop browser, on the itch.io embed and on GitHub Pages; other browsers and privacy modes are not checked. Tip: fire in short bursts, holding non-stop empties ammo in about 1 second.
 
 To run locally, open `index.html` in a desktop browser.
 
