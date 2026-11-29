@@ -27,7 +27,7 @@ S.spawn-=dt;if(S.spawn<=0){addEn();S.spawn=Math.max(.3,.65-S.t*.004)*(.7+Math.ra
 S.fire-=dt;if(!S.hold&&S.ammo<10)S.ammo=Math.min(10,S.ammo+2.6*dt);
 if(S.hold&&S.ammo>=1&&S.fire<=0){S.ammo-=1;S.fire=.11;S.vy=-260;S.sh.push({x:S.x,y:S.y+10,vy:600});cue('shoot');if(S.ammo<1)cue('empty')}
 S.vy+=700*dt;S.y+=S.vy*dt;if(S.y<20){S.y=20;S.vy=0}
-if(S.y>H-14){S.over=true;S.overT=S.t;S.cause=S.ammo<1?'out of ammo':(S.hold?'ammo left, but too low':'you released with '+Math.floor(S.ammo)+' ammo left');S.best=Math.max(S.best,S.score);try{localStorage.setItem('chain_best',S.best)}catch(e){}cue('dead');return}
+if(S.y>H-14){S.over=true;S.overT=S.t;S.cause=S.ammo<1?'out of ammo: fire in short bursts':(S.hold?'ammo left, but too low':'you released with '+Math.floor(S.ammo)+' ammo left');S.best=Math.max(S.best,S.score);try{localStorage.setItem('chain_best',S.best)}catch(e){}cue('dead');return}
 for(const e of S.en)e.x+=e.vx*dt;S.en=S.en.filter(e=>e.x>-40&&e.x<W+40);
 for(const s of S.sh){s.y+=s.vy*dt;for(const e of S.en.slice()){if(Math.abs(s.x-e.x)<e.r+9&&Math.abs(s.y-e.y)<e.r+6){s.dead=1;
  if(e.k=='r'){S.chain++;S.maxc=Math.max(S.maxc,S.chain);S.ammo=Math.min(10,S.ammo+2);S.score+=10*S.chain;cue('red',S.chain);pop(e)}
@@ -79,7 +79,7 @@ if(!S.armed){g.fillStyle='rgba(8,8,20,.94)';g.fillRect(24,70,W-48,420);g.textAli
 const rows=[['r','SHOOT red cores','+1 chain, +2 ammo'],['b','LAND on blue pads','never shoot. Big bounce, full ammo'],['y','SHOOT gold fast','within 1 s of a kill: big bonus']];
 rows.forEach((r,i)=>{const y=215+i*66;drawEnemy({k:r[0],x:70,y:y,r:13,vx:0});g.textAlign='left';g.fillStyle='#e8e8ff';g.font='bold 16px monospace';g.fillText(r[1],110,y-2);g.fillStyle='#99a';g.font='13px monospace';g.fillText(r[2],110,y+16)});
 g.textAlign='center';g.fillStyle='#ffd84d';g.font='bold 18px monospace';g.fillText('press to start',W/2,440);g.fillStyle='#aab';g.font='12px monospace';g.fillText('release to fall. touching the floor ends the run',W/2,462)}
-if(S.over){g.fillStyle='rgba(8,8,16,.82)';g.fillRect(60,H/2-52,W-120,136);g.textAlign='center';g.fillStyle='#e8e8ff';g.font='bold 28px monospace';g.fillText('FELL. '+S.score,W/2,H/2-12);g.font='14px monospace';g.fillStyle='#bbc';g.fillText('max chain x'+S.maxc+'   wave '+(S.wave+1)+'   best '+S.best,W/2,H/2+14);g.fillStyle='#99a';g.fillText(S.cause||'',W/2,H/2+34);g.fillStyle='#ffd84d';g.fillText('click to restart',W/2,H/2+58)}}
+if(S.over){g.fillStyle='rgba(8,8,16,.82)';g.fillRect(60,H/2-52,W-120,136);g.textAlign='center';g.fillStyle='#e8e8ff';g.font='bold 28px monospace';g.fillText('FELL. '+S.score,W/2,H/2-12);g.font='14px monospace';g.fillStyle='#bbc';g.fillText('max chain x'+S.maxc+'   wave '+(S.wave+1)+'   best '+S.best,W/2,H/2+14);g.fillStyle='#99a';g.fillText(S.cause||'',W/2,H/2+34);g.fillStyle='#ffd84d';g.font='bold 16px monospace';g.fillText('click to restart',W/2,H/2+58)}}
 let lt=0;function loop(t){const dt=Math.min(.05,(t-lt)/1000||0);lt=t;step(dt);draw();requestAnimationFrame(loop)}
 if(typeof requestAnimationFrame!='undefined')requestAnimationFrame(loop);
 </script>
