@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>CHAIN (prototype)</title>
 <style>body{margin:0;background:#0b0b14;color:#ccd;font:14px monospace;text-align:center}canvas{display:block;margin:0 auto;width:auto;max-width:100%;aspect-ratio:480/640;background:#10101c;max-height:88vh;touch-action:none}</style>
-<canvas id=c width=480 height=640></canvas><div style="font-size:11px;color:#778">Mouse steers. Click/SPACE in short bursts to rise.</div>
+<canvas id=c width=480 height=640></canvas><div style="font-size:13px;color:#b4b8d4;padding:6px 8px">Mouse steers. Click/SPACE in short bursts to rise.</div>
 <script>const cv=document.getElementById('c'),g=cv.getContext('2d'),W=480,H=640;
 let AC=null,MUTE=false,PAUSE=false,MASTER=null,VOICES=0;
 // cue table: [wave, f0, f1 (glide end), seconds, gain]. Each event type owns a band and timbre.
@@ -14,7 +14,8 @@ reset();S.best=SAVED;
 function down(){AC&&AC.resume&&AC.resume();if(S.over){if(S.t>S.overT+.3){reset();S.armed=true;S.ready=true}return}if(!S.armed){S.armed=true;S.ready=true;return}S.ready=false;S.hold=true}
 function up(){S.hold=false}
 cv.onmousemove=e=>{const r=cv.getBoundingClientRect();S.tx=(e.clientX-r.left)*W/r.width};cv.onmousedown=e=>{cv.onmousemove(e);down()};cv.ontouchmove=e=>{const r=cv.getBoundingClientRect();S.tx=(e.touches[0].clientX-r.left)*W/r.width};;onmouseup=up;onkeydown=e=>{if(e.code=='KeyM'){MUTE=!MUTE}if(e.code=='KeyP'||e.code=='Escape'){PAUSE=!PAUSE}if(e.code=='Space'&&!e.repeat){e.preventDefault();down()}};onkeyup=e=>{if(e.code=='Space')up()};
-cv.ontouchstart=e=>{e.preventDefault();down()};cv.ontouchend=up;
+const TOUCH=matchMedia('(pointer:coarse)').matches;if(TOUCH)document.querySelector('canvas+div').textContent='Touch and drag to steer. Hold to rise in short bursts.';
+cv.ontouchstart=e=>{e.preventDefault();const r=cv.getBoundingClientRect();S.tx=(e.touches[0].clientX-r.left)*W/r.width;down()};cv.ontouchend=up;
 window.__chain={state:()=>S,hold:v=>{S.hold=v}}; // test hook
 const WN=['WARM-UP','CROSSFIRE','BLUE TIDE','GOLD RUSH','STORM'];const WP=[[.6,.22,.18],[.5,.25,.25],[.38,.47,.15],[.36,.14,.5],[.45,.3,.25]];
 function addEn(){const w=Math.min(4,S.wave),p=WP[w],r=Math.random(),k=r<p[0]?'r':r<p[0]+p[1]?'b':'y',dir=Math.random()<.5?1:-1;S.en.push({k,x:dir>0?-20:W+20,y:120+Math.random()*340,vx:dir*(60+Math.random()*50+S.t*.8)*(1+.08*S.wave),r:k=='b'?13:13})}
@@ -68,9 +69,9 @@ glow('#fff',8);g.fillStyle='#fff';for(const s of S.sh)g.fillRect(s.x-1.5,s.y-7,3
 for(const f of S.fx){g.globalAlpha=Math.max(0,f.l*2.5);g.fillStyle=col[f.c];g.fillRect(f.x,f.y,4,4)}g.globalAlpha=1;
 drawShip();g.restore();
 const low=S.ammo<2,blink=low&&Math.floor(S.t*6)%2==0;
-g.textAlign='left';g.fillStyle='#e8e8ff';g.font='bold 20px monospace';g.fillText('x'+S.chain,12,28);g.font='11px monospace';g.fillStyle='#99a';g.fillText('CHAIN',12,42);
+g.textAlign='left';g.fillStyle='#e8e8ff';g.font='bold 20px monospace';g.fillText('x'+S.chain,12,28);g.font='12px monospace';g.fillStyle='#c8ccea';g.fillText('CHAIN',12,42);
 if(S.chain>0){const k=Math.max(0,1-(S.t-S.last)/4);g.fillStyle='#ffd84d';g.fillRect(12,48,90*k,4);g.fillStyle='rgba(255,216,77,.2)';g.fillRect(12+90*k,48,90*(1-k),4)}
-g.textAlign='right';g.fillStyle='#e8e8ff';g.font='bold 20px monospace';g.fillText(S.score,W-12,28);g.font='11px monospace';g.fillStyle='#99a';g.fillText('best '+S.best+'   M mute  P pause'+(MUTE?'  (muted)':''),W-12,42);
+g.textAlign='right';g.fillStyle='#e8e8ff';g.font='bold 20px monospace';g.fillText(S.score,W-12,28);g.font=(TOUCH?'14px':'12px')+' monospace';g.fillStyle='#c8ccea';g.fillText('best '+S.best+(TOUCH?'':'   M mute  P pause')+(MUTE?'  (muted)':''),W-12,42);
 if(S.armed&&!S.over&&low&&S.en.some(e=>e.k=='b')){g.textAlign='center';g.fillStyle='rgba(140,200,255,'+(blink?1:.6)+')';g.font='bold 15px monospace';g.fillText('LOW AMMO: land on a BLUE pad',W/2,H-24)}
 else if(S.armed&&!S.over&&low){g.textAlign='center';g.fillStyle='rgba(255,138,77,'+(blink?1:.6)+')';g.font='bold 15px monospace';g.fillText('LOW AMMO: release, it recharges',W/2,H-24)}
 if(S.armed&&!S.over&&S.t-S.wt<1.8){g.textAlign='center';g.globalAlpha=Math.min(1,(1.8-(S.t-S.wt))*1.5);g.fillStyle='#ffd84d';g.font='bold 22px monospace';g.fillText('WAVE '+(S.wave+1)+': '+WN[Math.min(4,S.wave)],W/2,100);g.globalAlpha=1}
