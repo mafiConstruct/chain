@@ -15,7 +15,10 @@ function down(){AC&&AC.resume&&AC.resume();if(S.over){if(S.t>S.overT+.3){reset()
 function up(){S.hold=false}
 cv.onmousemove=e=>{const r=cv.getBoundingClientRect();S.tx=(e.clientX-r.left)*W/r.width};cv.onmousedown=e=>{cv.onmousemove(e);down()};cv.ontouchmove=e=>{const r=cv.getBoundingClientRect();S.tx=(e.touches[0].clientX-r.left)*W/r.width};;onmouseup=up;onkeydown=e=>{if(e.code=='KeyM'){MUTE=!MUTE}if(e.code=='KeyP'||e.code=='Escape'){PAUSE=!PAUSE}if(e.code=='Space'&&!e.repeat){e.preventDefault();down()}};onkeyup=e=>{if(e.code=='Space')up()};
 const TOUCH=matchMedia('(pointer:coarse)').matches;if(TOUCH)document.querySelector('canvas+div').textContent='Touch and drag to steer. Hold to rise in short bursts.';
-cv.ontouchstart=e=>{e.preventDefault();const r=cv.getBoundingClientRect();S.tx=(e.touches[0].clientX-r.left)*W/r.width;down()};cv.ontouchend=up;
+const BTN=[{k:'pause',x:176,y:2,w:52,h:44},{k:'mute',x:252,y:2,w:52,h:44}];
+function btnAt(e){const r=cv.getBoundingClientRect(),t=e.changedTouches?e.changedTouches[0]:e,x=(t.clientX-r.left)*W/r.width,y=(t.clientY-r.top)*H/r.height;return BTN.find(b=>x>=b.x-6&&x<=b.x+b.w+6&&y>=b.y&&y<=b.y+b.h+6)}
+let TBTN=null;
+cv.ontouchstart=e=>{e.preventDefault();const b=btnAt(e);if(b){TBTN=b;if(b.k=='pause')PAUSE=!PAUSE;else MUTE=!MUTE;return}TBTN=null;const r=cv.getBoundingClientRect();S.tx=(e.touches[0].clientX-r.left)*W/r.width;down()};cv.ontouchend=e=>{if(TBTN){TBTN=null;return}up()};
 window.__chain={state:()=>S,hold:v=>{S.hold=v}}; // test hook
 const WN=['WARM-UP','CROSSFIRE','BLUE TIDE','GOLD RUSH','STORM'];const WP=[[.6,.22,.18],[.5,.25,.25],[.38,.47,.15],[.36,.14,.5],[.45,.3,.25]];
 function addEn(){const w=Math.min(4,S.wave),p=WP[w],r=Math.random(),k=r<p[0]?'r':r<p[0]+p[1]?'b':'y',dir=Math.random()<.5?1:-1;S.en.push({k,x:dir>0?-20:W+20,y:120+Math.random()*340,vx:dir*(60+Math.random()*50+S.t*.8)*(1+.08*S.wave),r:k=='b'?13:13})}
@@ -77,6 +80,7 @@ else if(S.armed&&!S.over&&low){g.textAlign='center';g.fillStyle='rgba(255,138,77
 if(S.armed&&!S.over&&S.t-S.wt<1.8){g.textAlign='center';g.globalAlpha=Math.min(1,(1.8-(S.t-S.wt))*1.5);g.fillStyle='#ffd84d';g.font='bold 22px monospace';g.fillText('WAVE '+(S.wave+1)+': '+WN[Math.min(4,S.wave)],W/2,100);g.globalAlpha=1}
 if(S.armed&&S.ready&&!S.over){g.textAlign='center';g.fillStyle='#ffd84d';g.font='bold 20px monospace';g.fillText('READY',W/2,200);g.fillStyle='#cce';g.font='14px monospace';g.fillText('release, then press to fire',W/2,224)}
 if(PAUSE){g.fillStyle='rgba(8,8,16,.7)';g.fillRect(0,0,W,H);g.textAlign='center';g.fillStyle='#e8e8ff';g.font='bold 28px monospace';g.fillText('PAUSED',W/2,H/2)}
+if(TOUCH&&S.armed){for(const b of BTN){g.fillStyle='rgba(200,204,234,.16)';g.fillRect(b.x,b.y,b.w,b.h);g.fillStyle='#c8ccea';const cx=b.x+b.w/2,cy=b.y+b.h/2;if(b.k=='pause'){if(PAUSE){g.beginPath();g.moveTo(cx-5,cy-9);g.lineTo(cx-5,cy+9);g.lineTo(cx+8,cy);g.fill()}else{g.fillRect(cx-8,cy-9,5,18);g.fillRect(cx+3,cy-9,5,18)}}else{g.font='bold 14px monospace';g.textAlign='center';g.fillText(MUTE?'OFF':'SND',cx,cy+5)}}}
 if(!S.armed){g.fillStyle='rgba(8,8,20,.94)';g.fillRect(24,70,W-48,420);g.textAlign='center';g.fillStyle='#e8e8ff';g.font='bold 44px monospace';g.fillText('CHAIN',W/2,122);g.font='13px monospace';g.fillStyle='#aab';g.fillText('Ammo is your altitude. Hold to fire down and rise.',W/2,148);g.fillText('Fire in short bursts: ~1 s of holding empties it.',W/2,166);
 const rows=[['r','SHOOT red cores','+1 chain, +2 ammo'],['b','LAND on blue pads','never shoot. Big bounce, full ammo'],['y','SHOOT gold fast','within 1 s of a kill: big bonus']];
 rows.forEach((r,i)=>{const y=215+i*66;drawEnemy({k:r[0],x:70,y:y,r:13,vx:0});g.textAlign='left';g.fillStyle='#e8e8ff';g.font='bold 16px monospace';g.fillText(r[1],110,y-2);g.fillStyle='#99a';g.font='13px monospace';g.fillText(r[2],110,y+16)});
