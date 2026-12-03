@@ -2,7 +2,7 @@
 
 A one-button arcade score attack for the browser, desktop first. Canvas and WebAudio only, no assets, no dependencies.
 
-Play on itch.io: https://maficonstruct.itch.io/chain
+Play: https://maficonstruct.github.io/chain/ (GitHub Pages)
 
 Hold fire to rise, release to fall. The floor ends the run. Ammo is your altitude budget: it returns slowly while you are not firing and in bursts from kills.
 
